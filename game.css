@@ -1,0 +1,32 @@
+/* El Huerto que Crece: tierra, plantas, pedidos (colores del armazón: valen para modo claro y oscuro) */
+.board svg { width: 100%; height: 100%; display: block; touch-action: none; user-select: none; -webkit-user-select: none; overflow: visible }
+.soil { fill: color-mix(in srgb, #A0703C 24%, var(--cell)) }
+.soil.alt { fill: color-mix(in srgb, #A0703C 34%, var(--cell)) }
+.it .tile { fill: color-mix(in srgb, var(--k) 45%, var(--cell)); stroke: color-mix(in srgb, var(--k) 60%, var(--ink) 25%); stroke-width: .03 }
+.it .pip { fill: color-mix(in srgb, var(--ink) 22%, transparent) } .it .pip.on { fill: color-mix(in srgb, var(--ink) 75%, transparent) }
+.mound { fill: #8B5A2B; opacity: .75 }
+.stem { stroke: #2F9E44; stroke-width: .05; fill: none; stroke-linecap: round }
+.lf { fill: #40C057; stroke: #2B8A3E; stroke-width: .015 }
+.crown { fill: #37B24D; stroke: #2B8A3E; stroke-width: .02 }
+.weed { fill: none; stroke: #5C940D; stroke-width: .08; stroke-linecap: round }
+.rock { fill: #ADB5BD; stroke: #6C757D; stroke-width: .04; stroke-linejoin: round } .rockl { stroke: #6C757D; stroke-width: .04; fill: none }
+.box { fill: #C8A26B; stroke: #6B4430; stroke-width: .05 } .boxl { stroke: #8B5A2B; stroke-width: .04; fill: none }
+.ice { fill: rgba(190, 232, 255, .55); stroke: #fff; stroke-width: .05; pointer-events: none }
+.flake { stroke: #fff; stroke-width: .06; stroke-linecap: round }
+.gen { cursor: pointer } .gen .genbg { fill: color-mix(in srgb, var(--accent) 22%, var(--cell)); stroke: var(--accent); stroke-width: .05 }
+.gen:not(.on) { opacity: .5 }
+.card rect { fill: var(--cell); stroke: color-mix(in srgb, var(--ink) 18%, transparent); stroke-width: .04 }
+.card.can rect { stroke: var(--gold); stroke-width: .09 }
+.card .who { font: 800 .32px 'Baloo 2', 'Nunito', sans-serif; text-anchor: middle; fill: var(--ink) }
+.card .cnt { font: 800 .28px 'Baloo 2', 'Nunito', sans-serif; text-anchor: middle; fill: var(--ink) } .card .cnt.ok { fill: #2F9E44 }
+.card .got { opacity: .35 }
+.card .tick { fill: none; stroke: #2F9E44; stroke-width: .1; stroke-linecap: round; stroke-linejoin: round }
+.queue { font: 700 .28px 'Baloo 2', 'Nunito', sans-serif; text-anchor: end; fill: var(--muted) }
+.lifted { opacity: .3 }
+.aimlayer { pointer-events: none } .aim { fill: color-mix(in srgb, var(--ink) 12%, transparent); stroke: var(--muted); stroke-width: .05 } .aim.ok { fill: color-mix(in srgb, var(--gold) 30%, transparent); stroke: var(--gold) }
+.float { pointer-events: none; filter: drop-shadow(0 .08px .12px rgba(0, 0, 0, .35)); will-change: transform } .float.off { display: none }
+.mark { fill: none; stroke: var(--gold); stroke-width: .08; animation: blink 1s ease-in-out infinite alternate }
+@keyframes blink { from { opacity: 1 } to { opacity: .25 } }
+.pop { transform-box: fill-box; transform-origin: center; animation: pop .32s ease-out }
+@keyframes pop { from { transform: scale(.4); opacity: .3 } 60% { transform: scale(1.15); opacity: 1 } to { transform: scale(1) } }
+@media (prefers-reduced-motion: reduce) { .pop, .mark { animation: none } }
