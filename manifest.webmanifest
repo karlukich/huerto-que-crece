@@ -1,6 +1,6 @@
 {
-  "name": "El Huerto que Crece",
-  "short_name": "Huerto",
+  "name": "Semilla a Semilla",
+  "short_name": "Semillas",
   "description": "Funde semillas, haz crecer tu huerto y cumple los pedidos de los vecinos.",
   "lang": "es",
   "start_url": "./",

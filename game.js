@@ -178,7 +178,7 @@ function hintNow() {
 const PAL = (id, name, c, need) => ({ id, name, colors: c, need });
 
 return {
-  key: 'huerto', title: 'El Huerto que Crece', logo: 'El Huerto<br>que Crece', tagline: 'Funde, cultiva y llena la cesta de los vecinos',
+  key: 'huerto', title: 'Semilla a Semilla', logo: 'Semilla<br>a Semilla', tagline: 'Funde, cultiva y llena la cesta de los vecinos',
   worldLen: WORLD_LEN, dailyLevel: 140, firstTip: 'Toca el saco para sacar semillas, arrastra una planta sobre otra igual y toca el pedido para entregarlo.',
   modeInfo: { facil: '5 pistas, toques de sobra', medio: '3 pistas', dificil: '1 pista, toques justos' },
   actionLabel: 'Pista', actionIcon: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
