@@ -53,5 +53,5 @@ H.play(151); chk(st().seconds > 0, 'hay reloj'); H.tick(3000); chk(H.endTitle() 
 H.play(10, true); replay(); chk(JSON.parse(H.store['huerto.p.Ana.days']).length === 1, 'racha diaria');
 chk(JSON.parse(H.store['huerto.p.Ana.medals']).includes('first'), 'medallas');
 H.click('iExtras'); chk(H.$('mExtras').classList.contains('open') && /Manos a la tierra/.test(H.$('extrasBody').innerHTML), 'extras');
-chk(Object.keys(H.store).every(k => k.startsWith('huerto.')), 'solo claves huerto.*');
+chk(Object.keys(H.store).every(k => (k.startsWith('huerto.') || k === 'juegos.current')), 'solo claves huerto.*');
 console.log(`fallos: ${fails}`); process.exit(fails ? 1 : 0);

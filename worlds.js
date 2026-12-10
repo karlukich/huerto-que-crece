@@ -1,4 +1,4 @@
-// Historia de El Huerto que Crece: 10 mundos y un final sin fin. Una sola lista para que nada se desalinee.
+// Historia de Semilla a Semilla: 10 mundos y un final sin fin. Una sola lista para que nada se desalinee.
 // news = la regla nueva del mundo (debe existir en engine.js: MECH_AT), tip = cómo se juega esa regla.
 const range = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
 const TOMATO = `<circle cy="2" r="9" fill="#E03131"/><path d="M-5 -6 L0 -4 L5 -6 L2 -8 L0 -11 L-2 -8z" fill="#2F9E44"/><circle cx="-3" cy="-1" r="2" fill="#fff" opacity=".5"/>`;
@@ -16,7 +16,7 @@ const at = (x, y, s, g) => `<g transform="translate(${x} ${y}) scale(${s})">${g}
 
 const WORLD_DATA = [
   { name: 'El Huerto de la Abuela', c: '#51CF66', theme: ['#51CF66', '#FFD43B', '#E03131'], news: 'lo básico',
-    intro: 'La abuela Remedios te ha dejado su huerto, pero lleva años abandonado. Rabanita, un rábano muy charlatán, sale de la tierra a saludarte: «¡Los vecinos echan de menos sus verduras!». Toca el saco para sacar semillas y arrastra una sobre otra igual para que crezca.',
+    intro: 'La abuela Remedios te ha dejado su huerto, pero lleva años abandonado. Rabanita, un rábano muy charlatán, sale de la tierra a saludarte: «¡Los vecinos echan de menos sus verduras!». Toca el saco para sacar semillas y arrastra una sobre otra igual para que crezca. Cuando tengas lo que pide un vecino, arrástralo a su pedido (o toca el pedido).',
     mid: 'Rosa, la vecina de enfrente, se asoma a la valla: «¡Hacía años que no veía una tomatera tan hermosa!».',
     outro: 'El huerto vuelve a estar verde. Detrás del cobertizo asoma un rincón lleno de hierbajos…',
     scene: () => hills('var(--t1)', 'color-mix(in srgb, var(--t1) 70%, #1b4d1b)') + FENCE + range(4, i => at(60 + i * 95, 104, 2, [TOMATO, SUN, CARROT, SPROUT][i])),
@@ -39,10 +39,10 @@ const WORLD_DATA = [
     decos: [`<rect x="-10" y="-9" width="20" height="18" rx="2" fill="#C8A26B" stroke="#6B4430" stroke-width="2.5"/><path d="M-10 0 H10" stroke="#6B4430" stroke-width="2"/>`, SACK, `<path d="M-8 10 L8 -10 M4 -12 l6 6" stroke="#868E96" stroke-width="3" stroke-linecap="round"/>`, TOMATO],
     landmark: ['El cobertizo', `<rect x="-16" y="-4" width="32" height="22" fill="#B08850"/><path d="M-20 -2 L0 -18 L20 -2z" fill="#6B4430"/><rect x="-5" y="6" width="10" height="12" fill="#6B4430"/>`] },
   { name: 'El Valle de los Frutales', c: '#2F9E44', theme: ['#69DB7C', '#FD7E14', '#C92A2A'], news: 'cadenas más largas',
-    intro: 'En el valle crecen las plantas más grandes: calabazas y manzanos, con más fases que nunca. Para ellas tienes la regadera, que suelta brotes en vez de semillas.',
+    intro: 'En el valle crecen las plantas más grandes: calabazas y manzanos, con más fases que nunca. Para ellas tienes la regadera: suelta brotes de calabaza o arbolitos de manzano, ya un poco crecidos.',
     mid: 'Paco, el del bar, se relame: «Si me traes una calabaza, haré la crema de la abuela Remedios».',
     outro: 'Los manzanos dan su primera flor. Esa noche, el termómetro baja de golpe…',
-    tip: 'La regadera suelta brotes. Calabazas y manzanos tienen más fases.',
+    tip: 'La regadera suelta brotes y arbolitos. Calabazas y manzanos tienen más fases: mira los puntitos de cada planta.',
     scene: () => hills('var(--t1)', 'color-mix(in srgb, var(--t1) 65%, #1b4d1b)') + range(4, i => `<g transform="translate(${60 + i * 95} ${84 + (i % 2) * 8})"><rect x="-4" y="0" width="8" height="30" fill="#6B4430"/><circle cy="-8" r="22" fill="color-mix(in srgb, var(--t1) 70%, #0b3d14)"/>${range(3, k => `<circle cx="${-10 + k * 10}" cy="${-8 + (k % 2) * 8}" r="4" fill="var(--t3)"/>`)}</g>`) + at(200, 146, 1.6, PUMPKIN),
     decos: [APPLE('#C92A2A'), PUMPKIN, CAN, APPLE('#82C91E')],
     landmark: ['El manzano viejo', `<rect x="-4" y="0" width="8" height="18" fill="#6B4430"/><circle cy="-8" r="16" fill="#2F9E44"/><circle cx="-6" cy="-10" r="3.5" fill="#C92A2A"/><circle cx="6" cy="-4" r="3.5" fill="#C92A2A"/>`] },
@@ -82,15 +82,15 @@ const WORLD_DATA = [
     intro: 'Con la sequía hay que ahorrar agua: los toques al saco y a la regadera vienen mucho más justos. No toques sin pensar.',
     mid: 'Rabanita se abanica con una hoja: «Funde todo lo que puedas antes de volver a tocar la regadera».',
     outro: 'Por fin llegan las nubes y llueve sobre el huerto. ¡Es el momento de preparar la Feria de la Cosecha!',
-    tip: 'Los toques vienen justos: aprovecha cada uno.',
+    tip: 'Los toques vienen justos: funde todo lo que puedas antes de tocar otra vez.',
     scene: () => `<circle cx="300" cy="48" r="28" fill="var(--t1)"/>` + hills('color-mix(in srgb, var(--t1) 60%, #C8A26B)', 'color-mix(in srgb, var(--t3) 60%, #C8A26B)') + range(6, i => `<path d="M${30 + i * 66} 150 l8 -6 l6 5 l8 -4" stroke="#6B4430" stroke-width="2" fill="none"/>`),
     decos: [CAN, `<circle r="8" fill="#FFD43B"/>`, `<path d="M0 -12 C6 -4 9 0 9 4 a9 9 0 0 1 -18 0 C-9 0 -6 -4 0 -12z" fill="#74C0FC"/>`, SPROUT],
     landmark: ['El pozo', `<rect x="-14" y="0" width="28" height="16" fill="#ADB5BD"/><path d="M-16 -14 H16 M-12 -14 V0 M12 -14 V0" stroke="#6B4430" stroke-width="3"/><rect x="-3" y="-8" width="6" height="6" fill="#4C8DFF"/>`] },
   { name: 'La Feria de la Cosecha', c: '#E03131', theme: ['#FF6B6B', '#FFD43B', '#51CF66'], news: 'la maleza vuelve a crecer',
-    intro: 'Gran final: la Feria de la Cosecha. Con tanto trajín, la maleza vuelve a crecer: cada pocos toques brota un hierbajo nuevo. ¡Demuestra todo lo que has aprendido!',
+    intro: 'Gran final: la Feria de la Cosecha. Con tanto trajín, la maleza vuelve a crecer: cada 6 toques al saco o a la regadera brota un hierbajo nuevo. ¡Demuestra todo lo que has aprendido!',
     mid: 'La abuela Remedios llega en autobús para la feria: «Sabía que el huerto estaría en buenas manos».',
     outro: 'Tu calabaza gana el primer premio. Todo el pueblo baila entre guirnaldas, y Rabanita, con una medalla al cuello, no para de saltar. ¡Fin de la historia!',
-    tip: 'Cada pocos toques brota maleza nueva: límpiala fundiendo al lado.',
+    tip: 'Cada 6 toques brota maleza nueva: límpiala fundiendo al lado.',
     scene: () => hills('var(--t3)', 'color-mix(in srgb, var(--t3) 70%, #1b4d1b)') + `<path d="M0 20 Q100 50 200 20 T400 20" fill="none" stroke="#fff" stroke-width="2"/>` + range(12, i => `<path d="M${16 + i * 33} ${26 + Math.round(Math.sin(i * .9) * 8)} l8 14 l8 -14z" fill="${['#FF6B6B', '#FFD43B', '#4C8DFF', '#51CF66'][i % 4]}"/>`) + at(120, 120, 1.8, PUMPKIN) + at(280, 118, 1.6, APPLE('#C92A2A')),
     decos: [`<path d="M-8 -10 l8 14 l8 -14z" fill="var(--t1)"/>`, PUMPKIN, `<circle r="9" fill="#FAB005"/><path d="M-4 9 l-3 10 M4 9 l3 10" stroke="#E03131" stroke-width="3"/>`, TOMATO],
     landmark: ['El escenario', `<rect x="-22" y="4" width="44" height="14" fill="#8B5A2B"/><path d="M-22 4 V-16 H22 V4" fill="none" stroke="var(--t1)" stroke-width="4"/><circle cy="-6" r="6" fill="var(--t2)"/>`] },

@@ -27,6 +27,10 @@ for (const mode of ['facil', 'medio', 'dificil'])
     z.long += st.gens.some(g => g.lv > 0); for (const o of st.orders) for (const x of o.need) tops[x.c] = Math.max(tops[x.c], x.t); z.timer += st.seconds > 0; z.queue += st.orders.length > st.vis; z.grow += !!st.grow;
   }
 chk(worst < 300, 'generación < 300 ms');
+// variedad: vecinos distintos en cada nivel y ninguno repetido del nivel (o día) anterior
+for (const [mode, ls] of [['facil', 300], ['medio', 300], ['dificil', 300], ['medio', 60]]) { let prev = [];
+  for (let k = 1; k <= ls; k++) { const daily = ls === 60, st = E.makeLevel(daily ? 140 : k, mode, daily ? 20261100 + k : k * 7919), who = st.orders.map(o => o.who);
+    chk(new Set(who).size === who.length && !who.some(w => prev.includes(w)), `vecinos repetidos ${daily ? 'día' : mode} ${k}`); prev = who } }
 E.CHAINS.forEach((c, i) => chk(tops[i] === E.chainLen(i) - 1, `algún vecino pide ${c.names[c.names.length - 1]}`));
 // cada regla aparece desde su mundo (y no antes)
 const at = { weed: 1, box: 2, long: 3, ice: 4, timer: 5, rock: 6, queue: 7, grow: 9 };

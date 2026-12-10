@@ -1,11 +1,11 @@
-// Motor de El Huerto que Crece: reglas, bot y generador, sin DOM (se prueba con node test.js).
+// Motor de Semilla a Semilla: reglas, bot y generador, sin DOM (se prueba con node test.js).
 // Tablero b[BN] (BW×BH): null libre, {c,t} planta de la cadena c en la fase t, {c,t,ice} congelada, {box,c,t} caja cerrada,
 // {weed} maleza, {rock} piedra, {gen:k} generador k. Arrastrar una planta sobre otra igual las funde en la fase siguiente.
 function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a;
   t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296 } }
 
 const BW = 7, BH = 8, BN = BW * BH;
-// cadenas: nombre y dibujo (kinds, los pinta game.js) de cada fase; las dos últimas solo desde el mundo 4
+// cadenas: nombre y dibujo (kinds, los pinta game.js) de cada fase; calabaza y manzano (4, 5) solo desde el mundo 4
 const CHAINS = [
   { id: 'tomate', names: ['Semillas de tomate', 'Tomatera', 'Flor de tomate', 'Tomate maduro'], kinds: ['seed', 'bush', 'flower', 'fruit'] },
   { id: 'fresa', names: ['Semillas de fresa', 'Mata de fresa', 'Flor de fresa', 'Fresa'], kinds: ['seed', 'bush', 'flower', 'fruit'] },
@@ -13,9 +13,12 @@ const CHAINS = [
   { id: 'zanahoria', names: ['Semillas de zanahoria', 'Brote de zanahoria', 'Hojas de zanahoria', 'Zanahoria pequeña', 'Zanahoria'], kinds: ['seed', 'sprout', 'leaves', 'fruitS', 'fruit'] },
   { id: 'calabaza', names: ['Pepitas de calabaza', 'Brote de calabaza', 'Mata de calabaza', 'Flor de calabaza', 'Calabaza verde', 'Calabaza'], kinds: ['seed', 'sprout', 'bush', 'flower', 'fruitS', 'fruit'] },
   { id: 'manzano', names: ['Pepitas de manzana', 'Brote de manzano', 'Arbolito', 'Manzano', 'Flor de manzano', 'Manzana verde', 'Manzana roja'], kinds: ['seed', 'sprout', 'sapling', 'tree', 'flower', 'fruitS', 'fruit'] },
+  { id: 'pimiento', names: ['Semillas de pimiento', 'Brote de pimiento', 'Flor de pimiento', 'Pimiento'], kinds: ['seed', 'sprout', 'flower', 'fruit'] },
+  { id: 'berenjena', names: ['Semillas de berenjena', 'Mata de berenjena', 'Flor de berenjena', 'Berenjena'], kinds: ['seed', 'bush', 'flower', 'fruit'] },
 ];
 const chainLen = c => CHAINS[c].names.length;
-const NEIGHBORS = ['Rosa', 'Paco', 'Lucía', 'Julián', 'Carmen', 'Mati', 'Andrés', 'Pili', 'Tomás', 'Encarna', 'Nieves', 'Ramón'];
+const NEIGHBORS = ['Rosa', 'Paco', 'Lucía', 'Julián', 'Carmen', 'Mati', 'Andrés', 'Pili', 'Tomás', 'Encarna', 'Nieves', 'Ramón',
+  'Maruja', 'Fermín', 'Concha', 'Benito', 'Amparo', 'Félix', 'Rocío', 'Eusebio', 'Lola', 'Jacinto', 'Merche']; // 23: ver makeLevel
 
 const isItem = o => !!o && o.c >= 0 && !o.box;
 const canDrag = o => isItem(o) && !o.ice;
@@ -118,10 +121,13 @@ function build(p, seed) {
   const r = rng(seed), pick = a => a.splice(Math.floor(r() * a.length), 1)[0];
   const st = { b: Array(BN).fill(null), gens: [], orders: [], vis: p.queue ? 2 : 3, energy: 0, rs: (seed * 2654435761) >>> 0, grow: p.grow, taps: 0, sprout: -1 };
   const cells = Array.from({ length: BN }, (_, i) => i);
-  // cadenas del nivel (si hay cadenas largas, al menos una)
-  const pool = [0, 1, 2]; if (p.w >= 1) pool.push(3); const longs = p.long ? [4, 5] : [];
-  const chains = []; if (longs.length) chains.push(pick(longs));
-  const all = [...pool, ...longs]; while (chains.length < p.chains && all.length) { const c = pick(all); if (!chains.includes(c)) chains.push(c) }
+  // cadenas del nivel (si hay cadenas largas, al menos una). Se eligen girando la lista con p.rot (sube 1 por nivel o por día)
+  // para que dos niveles seguidos no traigan las mismas plantas; luego se barajan.
+  const pool = [0, 1, 2, 6]; if (p.w >= 1) pool.push(3); if (p.w >= 2) pool.push(7);
+  const rot = p.rot || 0, longs = p.long ? [4, 5] : [], chains = longs.length ? [longs[rot % 2]] : [];
+  const all = [...pool, ...longs.filter(c => c !== chains[0])], k0 = rot % all.length;
+  for (const c of [...all.slice(k0), ...all.slice(0, k0)]) if (chains.length < p.chains) chains.push(c);
+  for (let k = chains.length - 1, k1 = longs.length ? 1 : 0; k > k1; k--) { const j = k1 + Math.floor(r() * (k + 1 - k1)); [chains[k], chains[j]] = [chains[j], chains[k]] }
   // generadores: saco de semillas (fase 0) para las cortas; para las largas, regadera, que suelta brotes (calabaza) o arbolitos (manzano)
   const lvOf = c => Math.max(0, chainLen(c) - 5);
   for (const lv of [0, 1, 2]) { const cs = chains.filter(c => lvOf(c) === lv); for (let k = 0; k < cs.length; k += 2) st.gens.push({ i: -1, ch: cs.slice(k, k + 2), lv }) }
@@ -173,7 +179,10 @@ function levelSpec(l, mode = 'facil') {
     slack: M.slack * (has('tight') ? .5 : 1), extra: M.extra, hints: Math.max(1, M.hints - Math.floor(w / 5)), sec: M.sec };
 }
 function makeLevel(l, mode, seed) {
-  const p = levelSpec(l, mode), { st, res } = generate(p, seed);
+  // n sube de 1 en 1 entre niveles seguidos (la historia usa semilla l·7919) y entre días seguidos (el diario usa la fecha AAAAMMDD)
+  const n = seed === l * 7919 ? l : seed, p = { ...levelSpec(l, mode), rot: n }, { st, res } = generate(p, seed);
+  // vecinos: distintos dentro del nivel y sin repetir del nivel (o día) anterior: el inicio salta 5 de 23 y hay ≤ 5 pedidos
+  const v0 = n * 5 % NEIGHBORS.length; st.orders.forEach((o, k) => { o.who = (v0 + k) % NEIGHBORS.length });
   st.spec = p; st.solution = res.acts; st.botTaps = res.taps;
   st.energy = st.energy0 = Math.ceil(res.taps * (1 + p.slack)) + p.extra;
   st.seconds = p.timer ? Math.ceil(res.acts.length * p.sec) + 20 : 0;

@@ -1,4 +1,4 @@
-// El Huerto que Crece: tablero, arrastre fino y dibujos. Las reglas están en engine.js; el armazón (shell.js) pone el resto.
+// Semilla a Semilla: tablero, arrastre fino y dibujos. Las reglas están en engine.js; el armazón (shell.js) pone el resto.
 const GAME = (() => {
 const NS = 'http://www.w3.org/2000/svg';
 const TOP = -1.75; // fila de pedidos encima del tablero, en casillas
@@ -16,9 +16,9 @@ const cardW = () => BW / st.vis;
 const cardAt = (x, y) => { if (y < TOP || y > -.05 || x < 0 || x >= BW) return -1; return visible(st)[Math.floor(x / cardW())] ?? -1 };
 
 // ---- dibujos (centrados en 0,0, caben en un círculo de radio ~.42) ----
-const FRUIT = ['#E03131', '#E8366B', '#FAB005', '#FF8C1A', '#FD7E14', '#E03131'];
-const FLOWER = ['#FCC419', '#FFFFFF', '#FAB005', '#FFFFFF', '#FAB005', '#FFC9DE'];
-const SEED = ['#F3E3B5', '#F59F00', '#343A40', '#8D6E63', '#FFF3BF', '#5D4037'];
+const FRUIT = ['#E03131', '#E8366B', '#FAB005', '#FF8C1A', '#FD7E14', '#E03131', '#F03E3E', '#6741D9'];
+const FLOWER = ['#FCC419', '#FFFFFF', '#FAB005', '#FFFFFF', '#FAB005', '#FFC9DE', '#FFFFFF', '#B197FC'];
+const SEED = ['#F3E3B5', '#F59F00', '#343A40', '#8D6E63', '#FFF3BF', '#5D4037', '#FFE8A3', '#D8C69A'];
 const leaf = (x, y, rot, s = 1) => `<path class="lf" transform="translate(${x} ${y}) rotate(${rot}) scale(${s})" d="M0 0Q.11 -.1 0 -.24Q-.11 -.1 0 0z"/>`;
 const SOIL = '<ellipse class="mound" cy=".3" rx=".3" ry=".07"/>';
 const stem = (h, y = .3) => `<path class="stem" d="M0 ${y}V${y - h}"/>`;
@@ -32,6 +32,8 @@ function fruit(c, ripe) {
     case 4: { const a = ripe ? FRUIT[4] : '#82C91E', b = ripe ? '#E8590C' : '#5C940D';
       return `<g transform="scale(${ripe ? 1 : .8})"><ellipse cx="-.14" cy=".06" rx=".16" ry=".22" fill="${b}"/><ellipse cx=".14" cy=".06" rx=".16" ry=".22" fill="${b}"/><ellipse cy=".06" rx=".15" ry=".24" fill="${a}"/><rect x="-.03" y="-.24" width=".06" height=".1" rx=".02" fill="#5C940D"/></g>` }
     case 5: return `<g transform="scale(${ripe ? 1 : .85})"><path d="M0 -.12C.16 -.26 .3 -.06 .25 .1C.2 .28 .05 .28 0 .24C-.05 .28 -.2 .28 -.25 .1C-.3 -.06 -.16 -.26 0 -.12z" fill="${ripe ? FRUIT[5] : '#82C91E'}"/><path d="M0 -.12V-.24" stroke="#6B4430" stroke-width=".04"/>${leaf(.02, -.2, 60, .9)}</g>`;
+    case 6: return `<path d="M-.22 -.14Q-.26 .2 -.12 .3Q-.04 .26 0 .32Q.04 .26 .12 .3Q.26 .2 .22 -.14Q0 -.22 -.22 -.14z" fill="${FRUIT[6]}"/><path d="M-.12 -.16Q0 -.1 .12 -.16L.1 -.2H-.1z" fill="#2F9E44"/><path d="M0 -.19Q.02 -.28 .08 -.32" stroke="#2F9E44" stroke-width=".05" fill="none" stroke-linecap="round"/><path d="M-.13 -.06Q-.15 .1 -.09 .18" stroke="#fff" stroke-width=".04" opacity=".45" fill="none" stroke-linecap="round"/>`;
+    case 7: return `<g transform="rotate(-30)"><ellipse cy=".08" rx=".15" ry=".27" fill="${FRUIT[7]}"/><path d="M-.13 -.12Q0 -.06 .13 -.12L.08 -.2H-.08z" fill="#5C940D"/><path d="M0 -.2V-.3" stroke="#5C940D" stroke-width=".05" stroke-linecap="round"/><ellipse cx="-.06" cy=".04" rx=".03" ry=".1" fill="#fff" opacity=".35"/></g>`;
   }
   return '';
 }
@@ -94,7 +96,7 @@ function hud() {
     meter: `<span aria-label="Toques que quedan"><svg viewBox="0 0 24 24"><path d="M12 3C16 9 18 12 18 15a6 6 0 0 1-12 0c0-3 2-6 6-12z"/></svg>${st.energy}</span>`, low: st.energy <= 3 });
 }
 function lose(why) {
-  const t = { out: ['¡Sin toques!', 'Se acabó el agua antes de cumplir los pedidos. Funde más antes de volver a tocar.'], full: ['¡Sin sitio!', 'El huerto está lleno y no queda nada que fundir. Funde a menudo para dejar hueco.'] }[why];
+  const t = { out: ['¡Sin toques!', 'Se acabaron los toques antes de cumplir los pedidos. Prueba otra vez: antes de tocar el saco, funde y entrega todo lo que puedas.'], full: ['¡Sin sitio!', 'El huerto se ha llenado y no queda nada que fundir. Prueba otra vez: funde a menudo y no saques semillas de más.'] }[why];
   S.end(false, { why, title: t[0], sub: t[1] });
 }
 function checkEnd() {
@@ -121,7 +123,7 @@ function act(a) {
   } else if (type === 'd') {
     const k = deliver(st, x, y ?? -1); if (k < 0) return false;
     fresh = []; S.sfx('pick'); S.buzz(8);
-    if (st.orders[k].done) { S.stat('orders'); S.sfx('win'); S.tip(`¡${NEIGHBORS[st.orders[k].who]} se va encantada con su pedido!`) }
+    if (st.orders[k].done) { S.stat('orders'); S.sfx('win'); S.tip(`¡Pedido completo! ${NEIGHBORS[st.orders[k].who]} se lo lleva a casa.`) }
   } else if (type === 'v') { if (!move(st, x, y)) return false; fresh = []; S.sfx('soft') }
   else return false;
   mark = null; render(); hud(); checkEnd(); return true;
@@ -190,12 +192,12 @@ return {
     { id: 'c500', name: 'Cosecha de oro', desc: 'Completa 500 cosechas', ok: s => s.crops >= 500 },
   ],
   skins: [
-    PAL('huerta', 'Huerta', ['#FFA8A8', '#FCC2D7', '#FFEC99', '#FFD8A8', '#FFC078', '#B2F2BB'], null),
-    PAL('menta', 'Menta', ['#C3FAE8', '#D3F9D8', '#E9FAC8', '#C5F6FA', '#D0EBFF', '#E5DBFF'], { stars: 30 }),
-    PAL('mantel', 'Mantel', ['#FF8787', '#F783AC', '#FFD43B', '#FFA94D', '#FF922B', '#8CE99A'], { stars: 100 }),
-    PAL('lavanda', 'Lavanda', ['#E5DBFF', '#F3D9FA', '#FFF3BF', '#FFE8CC', '#FFDEEB', '#D0BFFF'], { medal: 'd7' }),
-    PAL('otono', 'Otoño', ['#E8B96A', '#D9A066', '#F2D06B', '#E89B5C', '#C98B4E', '#A9C46C'], { medal: 'w5' }),
-    PAL('cielo', 'Cielo', ['#A5D8FF', '#BAC8FF', '#FFF3BF', '#99E9F2', '#D0BFFF', '#B2F2BB'], { medal: 'w10' }),
+    PAL('huerta', 'Huerta', ['#FFA8A8', '#FCC2D7', '#FFEC99', '#FFD8A8', '#FFC078', '#B2F2BB', '#C0EB75', '#D0BFFF'], null),
+    PAL('menta', 'Menta', ['#C3FAE8', '#D3F9D8', '#E9FAC8', '#C5F6FA', '#D0EBFF', '#E5DBFF', '#FFE3E3', '#F3D9FA'], { stars: 30 }),
+    PAL('mantel', 'Mantel', ['#FF8787', '#F783AC', '#FFD43B', '#FFA94D', '#FF922B', '#8CE99A', '#FF6B6B', '#9775FA'], { stars: 100 }),
+    PAL('lavanda', 'Lavanda', ['#E5DBFF', '#F3D9FA', '#FFF3BF', '#FFE8CC', '#FFDEEB', '#D0BFFF', '#FFC9C9', '#E9FAC8'], { medal: 'd7' }),
+    PAL('otono', 'Otoño', ['#E8B96A', '#D9A066', '#F2D06B', '#E89B5C', '#C98B4E', '#A9C46C', '#D9774B', '#9C7BB5'], { medal: 'w5' }),
+    PAL('cielo', 'Cielo', ['#A5D8FF', '#BAC8FF', '#FFF3BF', '#99E9F2', '#D0BFFF', '#B2F2BB', '#FFC9C9', '#FCC2D7'], { medal: 'w10' }),
   ],
   introSprite: (c, i) => `<svg viewBox="0 0 40 40"><g transform="translate(20 21) scale(42)">${fruit([0, 1, 3, 5, 2][i % 5], true)}</g></svg>`,
   build(ctx) {
